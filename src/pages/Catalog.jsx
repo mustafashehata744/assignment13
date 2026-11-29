@@ -15,11 +15,11 @@ export function Products() {
 
   useEffect(() => {
     setLoading(true);
-    let query = '?limit=100';
+    let query = '?limit=50';
     if (category) query += `&category[in]=${category}`;
     if (brand) query += `&brand=${brand}`;
-    api.products(query)
-      .then((r) => setProducts(r.data || []))
+    Promise.all([api.products(query + '&page=1'), api.products(query + '&page=2').catch(() => ({ data: [] }))])
+      .then(([a, b]) => setProducts([...(a.data || []), ...(b.data || [])]))
       .catch(() => setProducts([]))
       .finally(() => setLoading(false));
   }, [category, brand]);
@@ -81,8 +81,9 @@ export function Deals() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    api.products('?limit=100')
-      .then((r) => setProducts((r.data || []).filter((p) => p.priceAfterDiscount && p.priceAfterDiscount < p.price)))
+    Promise.all([api.products('?limit=50&page=1'), api.products('?limit=50&page=2').catch(() => ({ data: [] }))])
+      .then(([a, b]) => [...(a.data || []), ...(b.data || [])].filter((p) => p.priceAfterDiscount && p.priceAfterDiscount < p.price))
+      .then(setProducts)
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);

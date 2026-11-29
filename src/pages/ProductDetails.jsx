@@ -100,7 +100,7 @@ export default function ProductDetails() {
           <h1>{product.title}</h1>
           <div className="pd-rating">
             <Stars value={product.ratingsAverage} />
-            <span>{Math.round((product.ratingsAverage || 0) * 10) / 10} ({product.ratingsQuantity} reviews)</span>
+            <span>({product.ratingsQuantity} reviews)</span>
           </div>
           <div className="pd-price">
             {hasDiscount ? (<><strong>{product.priceAfterDiscount} EGP</strong> <del>{product.price} EGP</del></>) : <strong>{product.price} EGP</strong>}
