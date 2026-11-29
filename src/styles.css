@@ -594,3 +594,9 @@ main { min-height: 60vh; background: var(--bg); }
 .brand-card-name { font-weight: 600; font-size: 14px; }
 @media (max-width: 1080px) { .brand-grid { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 560px) { .brand-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* fixes */
+.hero-slide { padding: 60px 74px; }
+.hero-slide h2 { font-size: 40px; max-width: 540px; }
+.btn-signin { white-space: nowrap; }
+.support-link span { white-space: nowrap; }
