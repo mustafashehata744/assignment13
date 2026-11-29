@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { ProductCard, CategoryCard } from '../components/product';
 import { Spinner } from '../components/layout';
 import { useStore } from '../store';
+import type { Category, Product } from '../types';
 
 const slides = [
   {
@@ -39,7 +41,6 @@ function HeroSlider() {
     const t = setInterval(() => setI((x) => (x + 1) % slides.length), 6000);
     return () => clearInterval(t);
   }, []);
-  const s = slides[i];
   return (
     <section className="hero">
       {slides.map((slide, idx) => (
@@ -68,8 +69,8 @@ function HeroSlider() {
 }
 
 export default function Home() {
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [subEmail, setSubEmail] = useState('');
   const [subDone, setSubDone] = useState(false);
@@ -82,7 +83,7 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, []);
 
-  const subscribe = (e) => {
+  const subscribe = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!subEmail.includes('@')) { toast('Please enter a valid email address', 'error'); return; }
     setSubDone(true);

@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api } from '../api';
+import { api, errorMessage } from '../api';
+import type { Address, ShippingAddress } from '../types';
 import { PageBanner, Spinner } from '../components/layout';
 import { useStore } from '../store';
 
 export default function Checkout() {
   const { user, cart, refreshCart, toast } = useStore();
   const nav = useNavigate();
-  const [form, setForm] = useState({ details: '', phone: '', city: '' });
-  const [addresses, setAddresses] = useState([]);
+  const [form, setForm] = useState<ShippingAddress>({ details: '', phone: '', city: '' });
+  const [addresses, setAddresses] = useState<Address[]>([]);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -42,7 +44,8 @@ export default function Checkout() {
   const subtotal = cart.data?.totalCartPrice || 0;
   const shipping = subtotal >= 500 ? 0 : 50;
 
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (k: keyof ShippingAddress) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm({ ...form, [k]: e.target.value });
   const valid = form.details.trim().length >= 5 && form.phone.trim().length >= 8 && form.city.trim().length >= 2;
 
   const placeCashOrder = async () => {
@@ -53,7 +56,7 @@ export default function Checkout() {
       await refreshCart();
       toast('Order placed successfully!');
       nav('/profile/orders');
-    } catch (e) { toast(e.message, 'error'); }
+    } catch (e) { toast(errorMessage(e), 'error'); }
     finally { setBusy(false); }
   };
 
@@ -64,7 +67,7 @@ export default function Checkout() {
       const res = await api.checkoutSession(cart.cartId, form, window.location.origin + '/assignment13/profile/orders');
       if (res.session?.url) window.location.href = res.session.url;
       else throw new Error('Could not start online payment');
-    } catch (e) { toast(e.message, 'error'); setBusy(false); }
+    } catch (e) { toast(errorMessage(e), 'error'); setBusy(false); }
   };
 
   return (
@@ -85,7 +88,7 @@ export default function Checkout() {
             </div>
           )}
           <label>Address Details *
-            <textarea rows="3" placeholder="Street, building, apartment..." value={form.details} onChange={set('details')} />
+            <textarea rows={3} placeholder="Street, building, apartment..." value={form.details} onChange={set('details')} />
           </label>
           <div className="form-row">
             <label>Phone Number *

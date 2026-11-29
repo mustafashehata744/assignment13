@@ -3,10 +3,11 @@ import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import { ProductCard, CategoryCard, BrandCard } from '../components/product';
 import { PageBanner, Spinner } from '../components/layout';
+import type { Brand, Category, Product } from '../types';
 
 export function Products() {
   const [params, setParams] = useSearchParams();
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const category = params.get('category') || '';
   const brand = params.get('brand') || '';
@@ -18,7 +19,7 @@ export function Products() {
     let query = '?limit=50';
     if (category) query += `&category[in]=${category}`;
     if (brand) query += `&brand=${brand}`;
-    Promise.all([api.products(query + '&page=1'), api.products(query + '&page=2').catch(() => ({ data: [] }))])
+    Promise.all([api.products(query + '&page=1'), api.products(query + '&page=2').catch((): { data: Product[] } => ({ data: [] }))])
       .then(([a, b]) => setProducts([...(a.data || []), ...(b.data || [])]))
       .catch(() => setProducts([]))
       .finally(() => setLoading(false));
@@ -78,10 +79,10 @@ export function Products() {
 }
 
 export function Deals() {
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    Promise.all([api.products('?limit=50&page=1'), api.products('?limit=50&page=2').catch(() => ({ data: [] }))])
+    Promise.all([api.products('?limit=50&page=1'), api.products('?limit=50&page=2').catch((): { data: Product[] } => ({ data: [] }))])
       .then(([a, b]) => [...(a.data || []), ...(b.data || [])].filter((p) => p.priceAfterDiscount && p.priceAfterDiscount < p.price))
       .then(setProducts)
       .catch(() => {})
@@ -103,7 +104,7 @@ export function Deals() {
 }
 
 export function Categories() {
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     api.categories().then((r) => setCategories(r.data || [])).catch(() => {}).finally(() => setLoading(false));
@@ -123,7 +124,7 @@ export function Categories() {
 }
 
 export function Brands() {
-  const [brands, setBrands] = useState([]);
+  const [brands, setBrands] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     api.brands().then((r) => setBrands(r.data || [])).catch(() => {}).finally(() => setLoading(false));

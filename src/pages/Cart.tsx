@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api, img } from '../api';
+import { api, errorMessage, img } from '../api';
 import { PageBanner, Spinner } from '../components/layout';
 import { useStore } from '../store';
 
@@ -35,25 +35,25 @@ export default function Cart() {
   const total = subtotal + shipping;
   const remaining = Math.max(0, FREE_SHIPPING - subtotal);
 
-  const update = async (productId, count) => {
+  const update = async (productId: string, count: number) => {
     if (count < 1) return;
     setBusy(true);
     try { await api.updateCart(productId, count); await refreshCart(); }
-    catch (e) { toast(e.message, 'error'); }
+    catch (e) { toast(errorMessage(e), 'error'); }
     finally { setBusy(false); }
   };
 
-  const remove = async (productId) => {
+  const remove = async (productId: string) => {
     setBusy(true);
     try { await api.removeFromCart(productId); await refreshCart(); toast('Item removed from cart'); }
-    catch (e) { toast(e.message, 'error'); }
+    catch (e) { toast(errorMessage(e), 'error'); }
     finally { setBusy(false); }
   };
 
   const clear = async () => {
     setBusy(true);
     try { await api.clearCart(); await refreshCart(); toast('Cart cleared'); }
-    catch (e) { toast(e.message, 'error'); }
+    catch (e) { toast(errorMessage(e), 'error'); }
     finally { setBusy(false); }
   };
 

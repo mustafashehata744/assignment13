@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
-import { api, img } from '../api';
+import { api } from '../api';
+import type { Category } from '../types';
 
 export function TopBar() {
   const { user, logout } = useStore();
@@ -34,25 +36,26 @@ export function TopBar() {
 
 export function Header() {
   const { user, logout, cartCount } = useStore();
-  const [cats, setCats] = useState([]);
+  const [cats, setCats] = useState<Category[]>([]);
   const [catOpen, setCatOpen] = useState(false);
   const [acctOpen, setAcctOpen] = useState(false);
   const [q, setQ] = useState('');
   const nav = useNavigate();
-  const catRef = useRef(null);
-  const acctRef = useRef(null);
+  const catRef = useRef<HTMLDivElement>(null);
+  const acctRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { api.categories().then((r) => setCats(r.data || [])).catch(() => {}); }, []);
   useEffect(() => {
-    const close = (e) => {
-      if (catRef.current && !catRef.current.contains(e.target)) setCatOpen(false);
-      if (acctRef.current && !acctRef.current.contains(e.target)) setAcctOpen(false);
+    const close = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (catRef.current && !catRef.current.contains(target)) setCatOpen(false);
+      if (acctRef.current && !acctRef.current.contains(target)) setAcctOpen(false);
     };
     document.addEventListener('click', close);
     return () => document.removeEventListener('click', close);
   }, []);
 
-  const submitSearch = (e) => {
+  const submitSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     nav(q.trim() ? `/products?search=${encodeURIComponent(q.trim())}` : '/products');
   };
@@ -206,7 +209,15 @@ export function Footer() {
   );
 }
 
-export function PageBanner({ crumb, icon, title, subtitle, purple }) {
+interface PageBannerProps {
+  crumb: string;
+  icon: string;
+  title: string;
+  subtitle: string;
+  purple?: boolean;
+}
+
+export function PageBanner({ crumb, icon, title, subtitle, purple }: PageBannerProps) {
   return (
     <div className={`page-banner${purple ? ' page-banner-purple' : ''}`}>
       <div className="container">
@@ -223,7 +234,7 @@ export function PageBanner({ crumb, icon, title, subtitle, purple }) {
   );
 }
 
-export function Spinner({ text = 'Loading...' }) {
+export function Spinner({ text = 'Loading...' }: { text?: string }) {
   return (
     <div className="spinner-wrap">
       <div className="spinner"></div>

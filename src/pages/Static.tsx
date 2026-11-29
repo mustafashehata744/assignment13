@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { PageBanner } from '../components/layout';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { useStore } from '../store';
 
 export function NotFound() {
@@ -27,7 +28,15 @@ export function NotFound() {
   );
 }
 
-function InfoPage({ crumb, icon, title, subtitle, children }) {
+interface InfoPageProps {
+  crumb: string;
+  icon: string;
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+}
+
+function InfoPage({ crumb, icon, title, subtitle, children }: InfoPageProps) {
   return (
     <>
       <PageBanner crumb={crumb} icon={icon} title={title} subtitle={subtitle} />
@@ -75,7 +84,7 @@ export function Contact() {
           <form className="auth-form" onSubmit={(e) => { e.preventDefault(); setSent(true); toast('Your message has been sent'); }}>
             <label>Name<input required placeholder="Your name" /></label>
             <label>Email<input required type="email" placeholder="you@example.com" /></label>
-            <label>Message<textarea required rows="4" placeholder="How can we help?" /></label>
+            <label>Message<textarea required rows={4} placeholder="How can we help?" /></label>
             <button className="btn btn-primary">Send Message</button>
           </form>
         )}

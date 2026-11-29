@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
-import { StoreProvider, useStore } from './store';
+import { StoreProvider } from './store';
 import { TopBar, Header, Footer } from './components/layout';
 import Home from './pages/Home';
 import { Products, Categories, Brands, Deals } from './pages/Catalog';
@@ -22,7 +22,7 @@ function RegisterRedirect() {
 }
 
 function CategoryRedirect() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   return <Navigate to={`/products?category=${id}`} replace />;
 }
 

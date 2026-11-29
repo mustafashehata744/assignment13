@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
+import type { FormEvent, ReactNode, ChangeEvent } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { api, img } from '../api';
+import { api, errorMessage, img } from '../api';
 import { PageBanner, Spinner } from '../components/layout';
 import { ProductCard } from '../components/product';
+import type { Address, AddressInput, Order, Product } from '../types';
 import { useStore } from '../store';
 
 export function Wishlist() {
-  const { user, wishlistIds, toggleWishlist } = useStore();
-  const [items, setItems] = useState(null);
+  const { user, wishlistIds } = useStore();
+  const [items, setItems] = useState<Product[] | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -42,7 +44,7 @@ export function Wishlist() {
           </div>
         ) : (
           <div className="product-grid">
-            {items.map((p) => <ProductCard key={p._id} product={{ ...p, imageCover: img(p.imageCover), images: (p.images || []).map(img) }} />)}
+            {items.map((p) => <ProductCard key={p._id} product={{ ...p, imageCover: img(p.imageCover), images: (p.images || []).map((s) => img(s)) }} />)}
           </div>
         )}
       </div>
@@ -50,7 +52,7 @@ export function Wishlist() {
   );
 }
 
-function AccountShell({ children, subtitle }) {
+function AccountShell({ children, subtitle }: { children: ReactNode; subtitle: string }) {
   return (
     <>
       <PageBanner crumb="My Account" icon="fa-circle-user" title="My Account" subtitle={subtitle} />
@@ -70,18 +72,19 @@ function AccountShell({ children, subtitle }) {
 export function Profile() {
   const { user, toast } = useStore();
   const nav = useNavigate();
-  const [addresses, setAddresses] = useState(null);
+  const [addresses, setAddresses] = useState<Address[] | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ name: '', details: '', phone: '', city: '' });
+  const [form, setForm] = useState<AddressInput>({ name: '', details: '', phone: '', city: '' });
   const [busy, setBusy] = useState(false);
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (k: keyof AddressInput) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm({ ...form, [k]: e.target.value });
 
   const load = () => api.getAddresses().then((r) => setAddresses(r.data || [])).catch(() => setAddresses([]));
   useEffect(() => { if (user) load(); }, [user]);
   useEffect(() => { if (!user) nav('/login'); }, [user, nav]);
   if (!user) return null;
 
-  const add = async (e) => {
+  const add = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setBusy(true);
     try {
@@ -90,13 +93,13 @@ export function Profile() {
       setShowForm(false);
       setForm({ name: '', details: '', phone: '', city: '' });
       await load();
-    } catch (err) { toast(err.message, 'error'); }
+    } catch (err) { toast(errorMessage(err), 'error'); }
     finally { setBusy(false); }
   };
 
-  const remove = async (id) => {
+  const remove = async (id: string) => {
     try { await api.removeAddress(id); toast('Address removed'); await load(); }
-    catch (err) { toast(err.message, 'error'); }
+    catch (err) { toast(errorMessage(err), 'error'); }
   };
 
   return (
@@ -117,7 +120,7 @@ export function Profile() {
             <label>Address Name *<input placeholder="Home, Work..." value={form.name} onChange={set('name')} required /></label>
             <label>City *<input placeholder="Cairo" value={form.city} onChange={set('city')} required /></label>
           </div>
-          <label>Details *<textarea rows="2" placeholder="Street, building, apartment..." value={form.details} onChange={set('details')} required /></label>
+          <label>Details *<textarea rows={2} placeholder="Street, building, apartment..." value={form.details} onChange={set('details')} required /></label>
           <label>Phone *<input placeholder="01012345678" value={form.phone} onChange={set('phone')} required /></label>
           <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving...' : 'Save Address'}</button>
         </form>
@@ -152,11 +155,11 @@ export function Profile() {
 export function Orders() {
   const { user } = useStore();
   const nav = useNavigate();
-  const [orders, setOrders] = useState(null);
+  const [orders, setOrders] = useState<Order[] | null>(null);
 
   useEffect(() => { if (!user) nav('/login'); }, [user, nav]);
   useEffect(() => {
-    if (user?.id) api.userOrders(user.id).then((r) => setOrders(Array.isArray(r) ? r : [])).catch(() => setOrders([]));
+    if (user?.id) api.userOrders(user.id).then((r) => setOrders(Array.isArray(r) ? (r as Order[]) : [])).catch(() => setOrders([]));
   }, [user]);
   if (!user) return null;
 

@@ -1,8 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import { img } from '../api';
+import type { Brand, Category, Product } from '../types';
 
-export function Stars({ value, count }) {
+export function Stars({ value, count }: { value: number; count?: number | null }) {
   const stars = [];
   for (let i = 1; i <= 5; i++) {
     stars.push(
@@ -16,7 +17,7 @@ export function Stars({ value, count }) {
   );
 }
 
-export function Price({ product, className = '' }) {
+export function Price({ product, className = '' }: { product: Product; className?: string }) {
   const hasDiscount = product.priceAfterDiscount && product.priceAfterDiscount < product.price;
   return (
     <span className={`price ${className}`}>
@@ -31,14 +32,14 @@ export function Price({ product, className = '' }) {
   );
 }
 
-export function discountPct(product) {
+export function discountPct(product: Product): number {
   if (product.priceAfterDiscount && product.priceAfterDiscount < product.price) {
     return Math.round((1 - product.priceAfterDiscount / product.price) * 100);
   }
   return 0;
 }
 
-export function ProductCard({ product }) {
+export function ProductCard({ product }: { product: Product }) {
   const { addToCart, toggleWishlist, wishlistIds } = useStore();
   const nav = useNavigate();
   const pct = discountPct(product);
@@ -80,7 +81,7 @@ export function ProductCard({ product }) {
   );
 }
 
-export function CategoryCard({ category, circle }) {
+export function CategoryCard({ category, circle }: { category: Category; circle?: boolean }) {
   return (
     <Link to={`/products?category=${category._id}`} className={circle ? 'cat-circle' : 'cat-card'}>
       <span className={circle ? 'cat-circle-img' : 'cat-card-img'}>
@@ -91,7 +92,7 @@ export function CategoryCard({ category, circle }) {
   );
 }
 
-export function BrandCard({ brand }) {
+export function BrandCard({ brand }: { brand: Brand }) {
   return (
     <Link to={`/products?brand=${brand._id}`} className="brand-card">
       <span className="brand-card-img">

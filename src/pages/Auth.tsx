@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api, decodeUser } from '../api';
+import { api, errorMessage, decodeUser } from '../api';
 import { useStore } from '../store';
+import type { SignupInput } from '../types';
 
 function AuthSide() {
   return (
@@ -47,7 +49,7 @@ export function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const submit = async (e) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     if (!email.includes('@')) { setError('Please enter a valid email address'); return; }
@@ -58,7 +60,7 @@ export function Login() {
       login(res.token, { ...decodeUser(res.token), ...res.user });
       toast(`Welcome back, ${res.user.name}!`);
       nav('/');
-    } catch (err) { setError(err.message); }
+    } catch (err) { setError(errorMessage(err)); }
     finally { setBusy(false); }
   };
 
@@ -109,11 +111,11 @@ export function Login() {
 export function Signup() {
   const { login, toast } = useStore();
   const nav = useNavigate();
-  const [form, setForm] = useState({ name: '', email: '', password: '', rePassword: '', phone: '' });
+  const [form, setForm] = useState<SignupInput>({ name: '', email: '', password: '', rePassword: '', phone: '' });
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (k: keyof SignupInput) => (e: ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
   const strength = (() => {
     const p = form.password;
@@ -125,7 +127,7 @@ export function Signup() {
     return score <= 1 ? 'Weak' : score === 2 ? 'Medium' : 'Strong';
   })();
 
-  const submit = async (e) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     if (form.name.trim().length < 3) { setError('Please enter your full name'); return; }
@@ -140,7 +142,7 @@ export function Signup() {
       login(res.token, { ...decodeUser(res.token), ...res.user });
       toast(`Welcome to FreshCart, ${res.user.name}!`);
       nav('/');
-    } catch (err) { setError(err.message); }
+    } catch (err) { setError(errorMessage(err)); }
     finally { setBusy(false); }
   };
 
@@ -201,10 +203,10 @@ export function ForgotPassword() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const run = (fn) => async (e) => {
+  const run = (fn: () => Promise<void>) => async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(''); setBusy(true);
-    try { await fn(); } catch (err) { setError(err.message); }
+    try { await fn(); } catch (err) { setError(errorMessage(err)); }
     finally { setBusy(false); }
   };
 

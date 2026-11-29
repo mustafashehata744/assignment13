@@ -1,23 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, img } from '../api';
+import { api, errorMessage, img } from '../api';
 import { Stars, ProductCard } from '../components/product';
 import { Spinner } from '../components/layout';
 import { useStore } from '../store';
+import type { Product } from '../types';
 
 export default function ProductDetails() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const nav = useNavigate();
   const { user, addToCart, toggleWishlist, wishlistIds, refreshCart, toast } = useStore();
-  const [product, setProduct] = useState(null);
-  const [related, setRelated] = useState([]);
+  const [product, setProduct] = useState<Product | null>(null);
+  const [related, setRelated] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [qty, setQty] = useState(1);
   const [activeImg, setActiveImg] = useState(0);
-  const [tab, setTab] = useState('details');
+  const [tab, setTab] = useState<'details' | 'reviews' | 'shipping'>('details');
 
   useEffect(() => {
+    if (!id) return;
     setLoading(true); setNotFound(false); setQty(1); setActiveImg(0); setTab('details');
     api.product(id)
       .then((r) => {
@@ -50,7 +52,9 @@ export default function ProductDetails() {
   );
 
   const hasDiscount = product.priceAfterDiscount && product.priceAfterDiscount < product.price;
-  const unitPrice = hasDiscount ? product.priceAfterDiscount : product.price;
+  const unitPrice = product.priceAfterDiscount && product.priceAfterDiscount < product.price
+    ? product.priceAfterDiscount
+    : product.price;
   const wished = wishlistIds.includes(product._id);
   const inStock = product.quantity > 0;
 
@@ -131,7 +135,7 @@ export default function ProductDetails() {
             <button className="btn btn-primary" disabled={!inStock} onClick={async () => {
               const ok = await addToCart(product._id);
               if (ok && qty > 1) {
-                try { await api.updateCart(product._id, qty); await refreshCart(); } catch (e) { toast(e.message, 'error'); }
+                try { await api.updateCart(product._id, qty); await refreshCart(); } catch (e) { toast(errorMessage(e), 'error'); }
               }
             }}>
               <i className="fa-solid fa-cart-shopping"></i> Add to Cart
