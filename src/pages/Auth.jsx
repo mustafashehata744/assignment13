@@ -55,7 +55,7 @@ export function Login() {
     setBusy(true);
     try {
       const res = await api.signin({ email, password });
-      login(res.token, res.user);
+      login(res.token, { ...decodeUser(res.token), ...res.user });
       toast(`Welcome back, ${res.user.name}!`);
       nav('/');
     } catch (err) { setError(err.message); }
@@ -137,7 +137,7 @@ export function Signup() {
     setBusy(true);
     try {
       const res = await api.signup(form);
-      login(res.token, res.user);
+      login(res.token, { ...decodeUser(res.token), ...res.user });
       toast(`Welcome to FreshCart, ${res.user.name}!`);
       nav('/');
     } catch (err) { setError(err.message); }

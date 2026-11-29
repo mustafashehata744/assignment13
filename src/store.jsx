@@ -8,7 +8,11 @@ export function StoreProvider({ children }) {
     const token = localStorage.getItem('fc_token');
     const saved = localStorage.getItem('fc_user');
     if (!token) return null;
-    try { return saved ? JSON.parse(saved) : decodeUser(token); } catch { return null; }
+    try {
+      const u = saved ? JSON.parse(saved) : decodeUser(token);
+      if (u && !u.id) { const d = decodeUser(token); if (d) u.id = d.id; }
+      return u;
+    } catch { return null; }
   });
   const [cart, setCart] = useState(null);
   const [wishlistIds, setWishlistIds] = useState([]);
